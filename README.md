@@ -1,108 +1,169 @@
-# 🛒 Zepto E-commerce SQL – Portfolio Project
+# 🛒 Zepto E-commerce SQL Data Analyst Portfolio Project
+This is a complete, real-world data analyst portfolio project based on an e-commerce inventory dataset scraped from [Zepto](https://www.zeptonow.com/) — one of India’s fastest-growing quick-commerce startups. This project simulates real analyst workflows, from raw data exploration to business-focused data analysis.
 
-This repository contains my **Zepto E-commerce SQL portfolio project**, where I analyzed a real-world e-commerce inventory dataset scraped from **Zepto**, one of India’s fastest-growing quick-commerce platforms. The project focuses on applying **SQL for data exploration, cleaning, and business-driven analysis**, closely mirroring how data analysts work in retail and e-commerce environments.
+This project is perfect for:
+- 📊 Data Analyst aspirants who want to build a strong **Portfolio Project** for interviews and LinkedIn
+- 📚 Anyone learning SQL hands-on
+- 💼 Preparing for interviews in retail, e-commerce, or product analytics
 
-This README outlines **what I worked on, how I approached the analysis, and the type of insights derived**, rather than serving as a tutorial.
+# **🎥 Watch this [YouTube video](https://www.youtube.com/watch?v=x8dfQkKTyP0&list=PLAx-M6Di0SisFJ1rv5M_FRHUlGA5rtUf_&index=2) to implement the full project from scratch:**  
+[![SQL Data Analyst Portfolio Project using Zepto Inventory Dataset](https://github.com/user-attachments/assets/a1895ada-15e4-4f98-aa0d-597a4092c845)](https://www.youtube.com/watch?v=x8dfQkKTyP0&list=PLAx-M6Di0SisFJ1rv5M_FRHUlGA5rtUf_&index=2)
+🔗 *Link to Video:* [Watch on Youtube](https://www.youtube.com/watch?v=x8dfQkKTyP0&list=PLAx-M6Di0SisFJ1rv5M_FRHUlGA5rtUf_&index=2)
 
----
+## 📌 Project Overview
 
-## Project Purpose
+The goal is to simulate how actual data analysts in the e-commerce or retail industries work behind the scenes to use SQL to:
 
-The purpose of this project is to:
+✅ Set up a messy, real-world e-commerce inventory **database**
 
-- Practice hands-on SQL using a realistic e-commerce inventory dataset
-- Simulate real analyst workflows in retail and product analytics
-- Explore product pricing, availability, and inventory patterns
-- Build a strong SQL-focused portfolio project for GitHub, LinkedIn, and interviews
+✅ Perform **Exploratory Data Analysis (EDA)** to explore product categories, availability, and pricing inconsistencies
 
----
+✅ Implement **Data Cleaning** to handle null values, remove invalid entries, and convert pricing from paise to rupees
 
-## Dataset Overview
+✅ Write **business-driven SQL queries** to derive insights around **pricing, inventory, stock availability, revenue** and more
 
-- Source: Kaggle (Zepto inventory dataset scraped from Zepto’s product listings)
-- Each row represents a unique **SKU (Stock Keeping Unit)**
-- Duplicate product names exist due to variations in package size, weight, discounts, and categories — similar to real catalog data
+## 📁 Dataset Overview
+The dataset was sourced from [Kaggle](https://www.kaggle.com/datasets/palvinder2006/zepto-inventory-dataset/data?select=zepto_v2.csv) and was originally scraped from Zepto’s official product listings. It mimics what you’d typically encounter in a real-world e-commerce inventory system.
 
-**Key Columns:**
-- sku_id – Unique identifier for each product entry
-- name – Product name
-- category – Product category
-- mrp – Maximum Retail Price (converted from paise to ₹)
-- discountPercent – Discount applied on MRP
-- discountedSellingPrice – Final selling price (₹)
-- availableQuantity – Units available in inventory
-- weightInGms – Product weight in grams
-- outOfStock – Stock availability flag
-- quantity – Units per package
+Each row represents a unique SKU (Stock Keeping Unit) for a product. Duplicate product names exist because the same product may appear multiple times in different package sizes, weights, discounts, or categories to improve visibility – exactly how real catalog data looks.
 
----
+🧾 Columns:
+- **sku_id:** Unique identifier for each product entry (Synthetic Primary Key)
 
-## What I Did in This Project
+- **name:** Product name as it appears on the app
 
-### Database & Table Setup
+- **category:** Product category like Fruits, Snacks, Beverages, etc.
 
-- Designed a SQL table with appropriate data types
-- Created a structured inventory table to simulate an e-commerce backend database
-- Imported raw CSV data into PostgreSQL
-- Resolved encoding issues during data import
+- **mrp:** Maximum Retail Price (originally in paise, converted to ₹)
 
-**Tools:** PostgreSQL
+- **discountPercent:** Discount applied on MRP
 
----
+- **discountedSellingPrice:** Final price after discount (also converted to ₹)
 
-### Data Exploration (EDA using SQL)
+- **availableQuantity:** Units available in inventory
 
-- Analyzed the overall size and structure of the dataset
-- Checked for missing and inconsistent values
-- Identified distinct product categories
-- Compared in-stock vs out-of-stock products
-- Detected duplicate product names representing multiple SKUs
+- **weightInGms:** Product weight in grams
 
----
+- **outOfStock:** Boolean flag indicating stock availability
 
-### Data Cleaning
+- **quantity:** Number of units per package (mixed with grams for loose produce)
 
-- Removed invalid records where pricing values were zero
-- Standardized pricing by converting values from paise to rupees
-- Ensured data consistency for business analysis
+## 🔧 Project Workflow
 
----
+Here’s a step-by-step breakdown of what we do in this project:
 
-### Business Analysis & Insights (SQL)
+### 1. Database & Table Creation
+We start by creating a SQL table with appropriate data types:
 
-Using SQL queries, I analyzed:
+```sql
+CREATE TABLE zepto (
+  sku_id SERIAL PRIMARY KEY,
+  category VARCHAR(120),
+  name VARCHAR(150) NOT NULL,
+  mrp NUMERIC(8,2),
+  discountPercent NUMERIC(5,2),
+  availableQuantity INTEGER,
+  discountedSellingPrice NUMERIC(8,2),
+  weightInGms INTEGER,
+  outOfStock BOOLEAN,
+  quantity INTEGER
+);
+```
 
-- Best-value products based on discount percentage
-- High-MRP products that are currently out of stock
-- Estimated potential revenue by product category
-- Premium-priced products with minimal discounts
-- Categories offering the highest average discounts
-- Price-per-gram to identify value-for-money products
-- Product grouping based on weight (Low, Medium, Bulk)
-- Total inventory weight by category
+### 2. Data Import
+- Loaded CSV using pgAdmin's import feature.
 
----
+ - If you're not able to use the import feature, write this code instead:
+```sql
+   \copy zepto(category,name,mrp,discountPercent,availableQuantity,
+            discountedSellingPrice,weightInGms,outOfStock,quantity)
+  FROM 'data/zepto_v2.csv' WITH (FORMAT csv, HEADER true, DELIMITER ',', QUOTE '"', ENCODING 'UTF8');
+```
+- Faced encoding issues (UTF-8 error), which were fixed by saving the CSV file using CSV UTF-8 format.
 
-## Key Areas of Analysis
+### 3. 🔍 Data Exploration
+- Counted the total number of records in the dataset
 
-- Product pricing and discount strategies
-- Inventory availability and stock gaps
-- Revenue potential by category
-- Value-for-money product identification
-- Weight-based product segmentation
+- Viewed a sample of the dataset to understand structure and content
 
----
+- Checked for null values across all columns
+
+- Identified distinct product categories available in the dataset
+
+- Compared in-stock vs out-of-stock product counts
+
+- Detected products present multiple times, representing different SKUs
+
+### 4. 🧹 Data Cleaning
+- Identified and removed rows where MRP or discounted selling price was zero
+
+- Converted mrp and discountedSellingPrice from paise to rupees for consistency and readability
+  
+### 5. 📊 Business Insights
+- Found top 10 best-value products based on discount percentage
+
+- Identified high-MRP products that are currently out of stock
+
+- Estimated potential revenue for each product category
+
+- Filtered expensive products (MRP > ₹500) with minimal discount
+
+- Ranked top 5 categories offering highest average discounts
+
+- Calculated price per gram to identify value-for-money products
+
+- Grouped products based on weight into Low, Medium, and Bulk categories
+
+- Measured total inventory weight per product category
 
 
-## Notes
+## 🛠️ How to Use This Project
 
-- This project is created for **learning and portfolio purposes**
-- The dataset simulates real-world e-commerce inventory data
-- Insights are derived based on the available dataset and scope
+1. **Clone the repository**
+   ```bash
+   git clone https://github.com/amlanmohanty/zepto-SQL-data-analysis-project.git
+   cd zepto-SQL-data-analysis-project
+   ```
+2. **Open zepto_SQL_data_analysis.sql**
 
----
+    This file contains:
 
-## Summary
+      - Table creation
 
-This project demonstrates my ability to use SQL to explore, clean, and analyze real-world e-commerce data, with a strong focus on business-relevant insights related to pricing, inventory, and product strategy.
+      - Data exploration
+
+      - Data cleaning
+
+      - SQL Business analysis
+  
+3. **Load the dataset into pgAdmin or any other PostgreSQL client**
+
+      - Create a database and run the SQL file
+
+      - Import the dataset (convert to UTF-8 if necessary)
+
+4. **Follow along with the YouTube video for full walkthrough. 👨‍💼**
+
+## 📜 License
+
+MIT — feel free to fork, star, and use in your portfolio.
+
+## 👨‍💻 About the Author
+Hey, I’m Amlan Mohanty — a Data Analyst & Content Creator.
+I break down complex data topics into simple, practical content that actually helps you land a job.
+
+ ### 🚀 Stay Connected & Join the Data Drool Community
+If you enjoyed this project and want to keep learning and growing as a data analyst, let’s stay in touch! I regularly share content around SQL, data analytics, portfolio projects, job tips, and more.
+
+🎥 YouTube: [Amlan Mohanty](https://www.youtube.com/@amlanmohanty1)
+- Beginner-friendly tutorials, real-world projects, job and career advice
+
+📺 Instagram: [data.drool](https://www.instagram.com/data.drool/)
+- Quick SQL tips, data memes, and behind-the-scenes content
+
+💼 LinkedIn: [Amlan Mohanty](https://www.linkedin.com/in/amlanmohanty1/)
+- Let’s connect professionally and grow your data career
+
+
+## 💡 Thanks for checking out the project! Your support means a lot — feel free to star ⭐ this repo or share it with someone learning SQL.🚀
 
